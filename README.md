@@ -2,7 +2,7 @@
 
 **本地优先的生物序列分析工作台。** 粘贴 DNA、RNA 或蛋白质序列，或从 NCBI 即时检索，在浏览器中获得组成图谱、ORF、翻译、蛋白性质、结构与基序视图，并导出可提交的 PDF / HTML 报告。
 
-[![tests](https://img.shields.io/badge/tests-46%20passing-brightgreen)](#测试)
+[![tests](https://img.shields.io/badge/tests-54%20passing-brightgreen)](#测试)
 [![node](https://img.shields.io/badge/node-%E2%89%A518-339933)](https://nodejs.org/)
 [![license](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![local-first](https://img.shields.io/badge/privacy-local--first-teal)](#数据与隐私)
@@ -71,6 +71,7 @@ npm start
 - 双链 ORF 扫描（可切换起始密码子、最小长度）、六框翻译
 - 密码子使用（RSCU、GC3）与氨基酸分组汇总
 - 19 种常见限制性内切酶位点
+- 环状拓扑：质粒、线粒体等环状分子可跨原点扫描 ORF 与酶切位点，并标注跨原点命中
 
 ### 蛋白质分析
 
@@ -101,8 +102,8 @@ npm start
 | 疏水候选区 | Kyte–Doolittle 9 残基窗口均值 ≥ 1.6 且连续 ≥ 12 aa；不是跨膜预测器 |
 | 二级结构 | Chou–Fasman 倾向的 7 残基平滑启发式分类，不等于实验结构 |
 | RSCU | 按同义密码子家族归一化；某氨基酸在此序列中缺失时该家族记为 0 |
-| 限制性酶切 | 只做序列匹配，不模拟甲基化、反应条件、星号活性，也不处理环状跨原点位点 |
-| 环状序列 | 当前按记录起点线性化处理，不自动检测跨原点 ORF / 酶切位点 |
+| 限制性酶切 | 只做序列匹配，不模拟甲基化、反应条件或星号活性；环状序列会检查跨原点位点 |
+| 环状序列 | ORF 与酶切位点按环状扫描并标记跨原点；组成统计、GC 曲线与六框翻译仍按线性顺序计算 |
 
 ## 架构
 
@@ -153,9 +154,12 @@ data/  jobs/（任务 JSON）· cache/（NCBI 缓存）· reports/（PDF 缓存�
   "sequence": "ATGGAGGAGCCGCAGTCAGAT...",
   "sequenceType": "auto",
   "minOrfAa": 30,
-  "startMode": "atg"
+  "startMode": "atg",
+  "topology": "linear"
 }
 ```
+
+`topology` 取值 `linear` 或 `circular`，省略时按记录元数据判断（GenBank 的 topology 字段），都没有则按线性处理。
 
 ```json
 { "mode": "accession", "accession": "NM_000546.6" }
@@ -172,7 +176,7 @@ data/  jobs/（任务 JSON）· cache/（NCBI 缓存）· reports/（PDF 缓存�
 使用 Node 内置的 `node:test`，不引入第三方测试框架：
 
 ```bash
-npm test          # 46 个用例
+npm test          # 54 个用例
 npm run check     # 逐文件语法检查
 ```
 
@@ -183,6 +187,7 @@ npm run check     # 逐文件语法检查
 | `test/analyzer.test.js` | 解析与类型识别、FASTA 多记录、非法输入、GC 分母、GC skew、ORF 去重与双链坐标、起始密码子模式、六框长度、RNA 翻译、RSCU / GC3、EcoRI 位点、p53 分子量与 pI 回归、pI 电荷零点、疏水区阈值、二级结构归一化、基序坐标 |
 | `test/report.test.js` | SHA-256 校验值、独立 HTML 文档、用户文本转义（XSS）、核酸与蛋白报告渲染 |
 | `test/ncbi.test.js` | 登录号校验、蛋白与核酸库的路由判断 |
+| `test/circular.test.js` | 环状拓扑：跨原点 ORF 的发现、坐标折回、副本去重、跨原点酶切位点、线性对照、蛋白质忽略拓扑参数 |
 
 其中最有价值的一条是**回归测试**：给定 p53 全长蛋白（393 aa），分子量必须为 43,653.2 Da、pI 必须为 6.33。这两个值与 UniProt P04637 的参考数据一致，一旦算法被改坏会立即失败。
 
@@ -216,7 +221,7 @@ start.bat
 
 ## 已知限制
 
-- 环状序列（线粒体、质粒）按线性处理，跨原点特征会漏检。
+- 环状序列的 ORF 与酶切位点已支持跨原点扫描，但 GC 曲线、六框翻译与密码子统计仍按线性顺序计算。
 - 不处理剪接变体的外显子拼接；输入什么就分析什么。
 - 蛋白性质不含信号肽、前体加工、二硫键与翻译后修饰的修正。
 - 不提供多序列比对、系统发生树、结构预测或高通量批处理。

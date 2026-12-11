@@ -194,6 +194,7 @@ async function buildAnalysis(body) {
   const requestStarted = performance.now();
   const minOrfAa = body.minOrfAa;
   const startMode = body.startMode;
+  const topology = body.topology === 'circular' || body.topology === 'linear' ? body.topology : undefined;
   let parsed;
   let metadata;
   let source;
@@ -255,7 +256,8 @@ async function buildAnalysis(body) {
     source,
     notes,
     minOrfAa,
-    startMode
+    startMode,
+    topology
   });
   const analysisMs = performance.now() - analysisStart;
   const jobId = crypto.randomUUID();

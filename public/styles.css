@@ -729,6 +729,7 @@ body.result-mode .main-nav { visibility: hidden; pointer-events: none; }
 .summary-note { font-size: 8px; color: var(--faint); }
 .advanced-options[open] summary { color: var(--ink); }
 .advanced-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-top: 9px; }
+.advanced-grid .select-label-full { grid-column: 1 / -1; }
 .select-label { display: flex; flex-direction: column; gap: 4px; font-size: 8.5px; color: var(--muted); }
 .select-label select {
   height: 31px;

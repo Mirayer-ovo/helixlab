@@ -1,7 +1,19 @@
-# 更新日志
+﻿# 更新日志
 
 本项目的所有重要改动都记录在此文件中。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [Unreleased]
+
+### 新增
+
+- 环状拓扑支持：质粒、线粒体等环状分子的 ORF 扫描与限制性酶切位点分析可跨原点进行，命中会标记 wrapsOrigin，ORF 编号以 w 结尾。
+- 界面「高级参数」新增序列拓扑选择（自动 / 线性 / 环状）；API 新增 	opology 字段。
+- 新增 	est/circular.test.js（8 个用例），测试总数 46 → 54。
+
+### 变更
+
+- 报告中出现拓扑说明：环状扫描方法、以及 GC 曲线与六框翻译仍按线性顺序计算的边界。
+- molecule 对象新增 isCircular，nalyzedAsLinear 改为表示「是否按线性分析」。
 ## [1.0.0] - 2026-11-15
 
 ### 新增

@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -8,8 +8,8 @@
   <title>HelixLab · 生物序列分析工作台</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <script src="/theme-boot.js"></script>
-  <link rel="stylesheet" href="/styles.css">
-  <link rel="stylesheet" href="/results.css">
+  <link rel="stylesheet" href="/styles.css?v=5">
+  <link rel="stylesheet" href="/results.css?v=5">
 </head>
 <body>
 <a class="skip-link" href="#main">跳到主要内容</a>
@@ -164,8 +164,15 @@
                       <option value="extended">ATG / GTG / TTG（扩展）</option>
                     </select>
                   </label>
+                  <label class="select-label select-label-full">序列拓扑
+                    <select id="sequence-topology">
+                      <option value="auto" selected>自动（按记录）</option>
+                      <option value="linear">线性</option>
+                      <option value="circular">环状（质粒 / 线粒体）</option>
+                    </select>
+                  </label>
                 </div>
-                <p class="advanced-note">常规模式更适用于真核转录本；扩展模式适用于部分细菌基因。蛋白质序列会忽略这些参数。</p>
+                <p class="advanced-note">常规模式更适用于真核转录本；扩展模式适用于部分细菌基因。环状拓扑会在序列末端拼接副本，捕获跨越原点的 ORF 与酶切位点。蛋白质序列会忽略这些参数。</p>
               </details>
 
               <div class="form-error" id="form-error" role="alert" hidden><i data-lucide="alert-circle" aria-hidden="true"></i><span></span></div>
@@ -424,6 +431,6 @@
 
 <script src="/vendor/lucide.min.js"></script>
 <script src="/vendor/echarts.min.js"></script>
-<script src="/app.js"></script>
+<script src="/app.js?v=5"></script>
 </body>
 </html>

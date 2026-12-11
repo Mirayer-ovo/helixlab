@@ -407,12 +407,20 @@
     }
   }
 
+  function readTopology() {
+    const value = $('#sequence-topology')?.value || 'auto';
+    if (value === 'circular') return 'circular';
+    if (value === 'linear') return 'linear';
+    return undefined;
+  }
+
   function submitForm(event) {
     event.preventDefault();
     if (state.analyzing) return;
     hideFormError();
     const minOrfAa = Number($('#min-orf-length')?.value || 30);
     const startMode = $('#start-mode')?.value === 'extended' ? 'extended' : 'atg';
+    const topology = readTopology();
     if (state.sourceMode === 'accession') {
       const accession = els.accessionInput.value.trim();
       if (!accession) {
@@ -425,7 +433,7 @@
         els.accessionInput.focus();
         return;
       }
-      runAnalysis({ mode: 'accession', accession, minOrfAa, startMode });
+      runAnalysis({ mode: 'accession', accession, minOrfAa, startMode, topology });
       return;
     }
     const sequence = els.sequenceInput.value;
@@ -439,7 +447,8 @@
       sequence,
       sequenceType: state.sequenceType,
       minOrfAa,
-      startMode
+      startMode,
+      topology
     });
   }
 
@@ -900,12 +909,13 @@
     const accession = meta.version || meta.accession || job.source?.accession;
     const organism = meta.organism || meta.source;
     const recordType = meta.moleculeType;
-    const topology = meta.topology && meta.topology !== 'unknown' ? meta.topology : '';
+    const topologyRaw = meta.topology && meta.topology !== 'unknown' ? meta.topology : '';
+    const topologyLabel = topologyRaw === 'circular' ? '环状拓扑' : topologyRaw === 'linear' ? '线性序列' : topologyRaw;
     items.push(`<span class="meta-item">${I('database')}${escapeHtml(sourceLabel)}</span>`);
     if (accession) items.push(`<span class="meta-item">${I('circle-dot')}<span class="mono">${escapeHtml(accession)}</span></span>`);
     if (organism) items.push(`<span class="meta-item">${I('microscope')}${escapeHtml(organism)}</span>`);
     if (recordType) items.push(`<span class="meta-item">${I('file-text')}${escapeHtml(recordType)}</span>`);
-    if (topology) items.push(`<span class="meta-item">${I('route')}${escapeHtml(topology)}</span>`);
+    if (topologyLabel) items.push(`<span class="meta-item">${I('route')}${escapeHtml(topologyLabel)}</span>`);
     return items.join('');
   }
 
@@ -2205,8 +2215,12 @@
     const minusEnds = [];
     const placed = [];
     [...items].sort((a, b) => a.start - b.start).forEach(orf => {
-      const x1 = xFor(Math.max(0, orf.start - 1));
-      const x2 = Math.max(x1 + 3, xFor(Math.max(0, orf.end)));
+      const startX = xFor(Math.max(0, orf.start - 1));
+      const endX = xFor(Math.max(0, orf.end));
+      const wraps = Boolean(orf.wrapsOrigin);
+      const x1 = startX;
+      // 跨原点候选先画到序列末端，再用一段淡色续段表示从头部接回终点
+      const x2 = wraps ? xFor(length) : Math.max(startX + 3, endX);
       const ends = orf.strand === '+' ? plusEnds : minusEnds;
       let lane = ends.findIndex(end => x1 > end + 4);
       if (lane === -1) {
@@ -2215,7 +2229,7 @@
       } else {
         ends[lane] = x2;
       }
-      placed.push({ ...orf, x1, x2, lane });
+      placed.push({ ...orf, x1, x2, lane, wrapEndX: wraps ? endX : null });
     });
     const maxPlus = Math.max(-1, plusEnds.length - 1);
     const maxMinus = Math.max(-1, minusEnds.length - 1);
@@ -2230,16 +2244,26 @@
     const axisHtml = ticks.map(tick => `<line x1="${tick.x.toFixed(1)}" y1="${axisY}" x2="${tick.x.toFixed(1)}" y2="${axisY + 5}" stroke="var(--line-strong)" stroke-width="1"/><text x="${tick.x.toFixed(1)}" y="${height - 12}" text-anchor="${tick.x === left ? 'start' : tick.x === left + plotW ? 'end' : 'middle'}" class="orf-axis-text">${formatNumber(tick.value)}</text>`).join('');
     const arrows = placed.map(orf => {
       const y = orf.strand === '+' ? axisY - 24 - orf.lane * (laneH + gap) - laneH : axisY + 24 + orf.lane * (laneH + gap);
+      const selected = orf.id === state.selectedOrfId;
       const arrow = Math.min(7, Math.max(3, orf.x2 - orf.x1 - 2));
       const bodyW = Math.max(1, orf.x2 - orf.x1 - arrow);
-      const selected = orf.id === state.selectedOrfId;
       const path = orf.strand === '+'
         ? `M${orf.x1.toFixed(1)},${y} h${bodyW.toFixed(1)} l${arrow.toFixed(1)},${(laneH / 2).toFixed(1)} l${(-arrow).toFixed(1)},${(laneH / 2).toFixed(1)} h${(-bodyW).toFixed(1)} Z`
         : `M${orf.x2.toFixed(1)},${y} h${(-bodyW).toFixed(1)} l${(-arrow).toFixed(1)},${(laneH / 2).toFixed(1)} l${arrow.toFixed(1)},${(laneH / 2).toFixed(1)} h${bodyW.toFixed(1)} Z`;
+      const wrapWidth = orf.wrapEndX == null ? 0 : Math.max(2, orf.wrapEndX - left);
+      let wrapPath = '';
+      if (wrapWidth) {
+        const wrapArrow = Math.min(7, Math.max(3, wrapWidth - 2));
+        const wrapBody = Math.max(1, wrapWidth - wrapArrow);
+        wrapPath = orf.strand === '+'
+          ? `M${left},${y} h${wrapBody.toFixed(1)} l${wrapArrow.toFixed(1)},${(laneH / 2).toFixed(1)} l${(-wrapArrow).toFixed(1)},${(laneH / 2).toFixed(1)} h${(-wrapBody).toFixed(1)} Z`
+          : `M${(left + wrapWidth).toFixed(1)},${y} h${(-wrapBody).toFixed(1)} l${(-wrapArrow).toFixed(1)},${(laneH / 2).toFixed(1)} l${wrapArrow.toFixed(1)},${(laneH / 2).toFixed(1)} h${wrapBody.toFixed(1)} Z`;
+      }
       const label = orf.x2 - orf.x1 > 56 ? `${formatNumber(orf.aaLength)} aa` : '';
-      return `<g class="orf-hit ${orf.strand === '-' ? 'is-minus' : ''} ${selected ? 'is-selected' : ''}" data-orf-id="${escapeHtml(orf.id)}" role="button" tabindex="0" aria-label="ORF ${escapeHtml(orf.id)}，位置 ${formatNumber(orf.start)} 到 ${formatNumber(orf.end)}，${orf.aaLength} 个氨基酸" aria-pressed="${selected}">
-        <title>${escapeHtml(orf.id)} · ${formatNumber(orf.start)}–${formatNumber(orf.end)} · ${orf.strand} 链 · ${formatNumber(orf.aaLength)} aa</title>
+      return `<g class="orf-hit ${orf.strand === '-' ? 'is-minus' : ''} ${selected ? 'is-selected' : ''}" data-orf-id="${escapeHtml(orf.id)}" role="button" tabindex="0" aria-label="ORF ${escapeHtml(orf.id)}，位置 ${formatNumber(orf.start)} 到 ${formatNumber(orf.end)}${orf.wrapsOrigin ? '（跨原点）' : ''}，${orf.aaLength} 个氨基酸" aria-pressed="${selected}">
+        <title>${escapeHtml(orf.id)} · ${formatNumber(orf.start)}–${formatNumber(orf.end)} · ${orf.strand} 链 · ${formatNumber(orf.aaLength)} aa${orf.wrapsOrigin ? ' · 跨原点' : ''}</title>
         <path class="hit-shape" d="${path}"/>
+        ${wrapPath ? `<path class="hit-shape hit-shape-wrap" d="${wrapPath}"/>` : ''}
         ${label ? `<text class="hit-label" x="${(orf.x1 + 5).toFixed(1)}" y="${(y + laneH / 2 + 2.6).toFixed(1)}">${escapeHtml(label)}</text>` : ''}
       </g>`;
     }).join('');
@@ -2266,7 +2290,7 @@
           <td class="mono">${escapeHtml(orf.strand)}</td>
           <td class="num">${formatNumber(orf.aaLength)} aa</td>
           <td class="mono">${escapeHtml(orf.startCodon)} / ${escapeHtml(orf.stopCodon || '—')}</td>
-          <td>${orf.complete ? '完整' : '开放'}</td>
+          <td>${orf.complete ? '完整' : '开放'}${orf.wrapsOrigin ? ' · <span class="orf-wrap-flag">跨原点</span>' : ''}</td>
           <td><button class="mini-action" type="button" data-orf-select="${escapeHtml(orf.id)}" aria-label="查看 ${escapeHtml(orf.id)}">查看</button></td>
         </tr>`).join('')}</tbody>
       </table>

@@ -1023,3 +1023,6 @@
 .nt-u { --cell-color: var(--series-2); }
 .motif-table-wrap { max-height: 520px; }
 #result-title { outline: none; }
+
+.orf-wrap-flag { display: inline-block; padding: 1px 6px; border-radius: 4px; background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); font-size: 9px; font-weight: 600; }
+.hit-shape-wrap { opacity: .5; }
