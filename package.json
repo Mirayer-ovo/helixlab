@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "helixlab",
   "version": "1.0.0",
   "private": true,
@@ -10,7 +10,7 @@
     "start": "node app.js",
     "dev": "node --watch app.js",
     "check": "node --check app.js && node --check lib/analyzer.js && node --check lib/ncbi.js && node --check lib/report.js && node --check lib/pdf.js && node --check public/app.js",
-    "test": "node --test",
+    "test": "node --test test/analyzer.test.js test/report.test.js test/ncbi.test.js",
     "test:watch": "node --test --watch"
   },
   "engines": {
