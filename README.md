@@ -1,4 +1,4 @@
-# HelixLab
+﻿# HelixLab
 
 **本地优先的生物序列分析工作台。** 粘贴 DNA、RNA 或蛋白质序列，或从 NCBI 即时检索，在浏览器中获得组成图谱、ORF、翻译、蛋白性质、结构与基序视图，并导出可提交的 PDF / HTML 报告。
 
@@ -41,7 +41,7 @@ http://127.0.0.1:3000
 ### 方式二：命令行
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/Mirayer-ovo/helixlab.git
 cd helixlab
 npm install
 npm start
