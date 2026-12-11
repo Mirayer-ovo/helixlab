@@ -1,0 +1,55 @@
+name: Bug report
+description: 报告一个可复现的问题
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。HelixLab 是序列层面的计算与可视化工具，请勿在 issue 中粘贴病历、临床数据或未公开的序列材料。
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 问题描述
+      description: 实际发生了什么？你期望的结果是什么？
+      placeholder: 粘贴 TP53 示例时，ORF 视图显示……但期望是……
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 请给出从启动到出现问题的完整步骤，便于定位。
+      placeholder: |
+        1. npm start
+        2. 粘贴序列 NM_000546.6
+        3. 点击「运行完整分析」
+        4. 看到……
+    validations:
+      required: true
+  - type: dropdown
+    id: input-mode
+    attributes:
+      label: 输入方式
+      options:
+        - 粘贴纯序列 / FASTA
+        - NCBI 登录号
+        - 内置示例
+        - 与本机环境无关（其他）
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 操作系统、Node.js 版本、浏览器版本
+      placeholder: Windows 11 / Node 22.11 / Edge 131
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 控制台与网络面板信息
+      description: 服务端报错堆栈或浏览器 Console 中的错误。请删除任何私人路径。
+      render: shell
+    validations:
+      required: false

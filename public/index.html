@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="HelixLab 是一个本地运行的生物序列分析工作台：粘贴 DNA、RNA 或蛋白质序列，或检索 NCBI 登录号，快速获得组成图谱、ORF、蛋白性质与可提交的 PDF 报告。">
+  <meta name="theme-color" content="#f4f5ef">
+  <title>HelixLab · 生物序列分析工作台</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script src="/theme-boot.js"></script>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/results.css">
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="topbar">
+  <div class="container topbar-inner">
+    <a class="brand" href="/" data-home-link aria-label="HelixLab 首页">
+      <span class="logo-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M8.2 3.2c4.2 3.1 4.2 6.1 0 9.2s-4.2 6.1 0 9.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M15.8 3.2c-4.2 3.1-4.2 6.1 0 9.2s4.2 6.1 0 9.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M9.4 6.6h5.2M8.3 10.2h7.4M8.3 14.5h7.4M9.4 18.1h5.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>
+        </svg>
+      </span>
+      <span class="brand-type">
+        <span class="brand-name">HelixLab<span class="brand-dot">.</span></span>
+        <span class="brand-sub">SEQUENCE STUDIO</span>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="主导航">
+      <a href="#capabilities">分析能力</a>
+      <a href="#workflow">工作流</a>
+      <a href="#recent">历史分析</a>
+    </nav>
+
+    <div class="top-actions">
+      <a class="nav-cta" href="#workbench">开始分析 <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+      <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+        <i data-lucide="moon" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="home-view" id="home-view">
+    <div class="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-shell">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="live-dot"></span> 本地计算 · 可解释分析 · 无需注册</div>
+          <h1>让一条序列，<br><span class="headline-accent">开口说话。</span></h1>
+          <p class="hero-lede">粘贴 DNA、RNA 或蛋白质序列，或从 NCBI 即时检索。几秒内获得组成、编码结构与理化性质的全景视图，并导出可直接提交的分析报告。</p>
+          <div class="hero-actions">
+            <a class="button button-dark" href="#workbench">开始一次分析 <i data-lucide="arrow-down" aria-hidden="true"></i></a>
+            <button class="text-action" type="button" data-example-id="tp53-dna">用 TP53 示例体验 <i data-lucide="play" aria-hidden="true"></i></button>
+          </div>
+          <div class="hero-proof" aria-label="产品概览">
+            <div><strong>3</strong><span>种序列类型</span></div>
+            <div><strong>20+</strong><span>项分析指标</span></div>
+            <div><strong>&lt; 5s</strong><span>典型分析耗时</span></div>
+          </div>
+        </div>
+
+        <div class="hero-workspace" id="workbench">
+          <div class="orbit orbit-one" aria-hidden="true"></div>
+          <div class="orbit orbit-two" aria-hidden="true"></div>
+          <div class="floating-specimen specimen-a" aria-hidden="true"><span>A</span><i></i><span>T</span><small>base pair</small></div>
+          <div class="floating-specimen specimen-b" aria-hidden="true"><i></i><span>standard genetic code</span></div>
+
+          <div class="workbench-card">
+            <div class="workbench-head">
+              <div>
+                <span class="micro-label">NEW ANALYSIS</span>
+                <h2>新建序列分析</h2>
+              </div>
+              <span class="engine-pill"><span class="engine-dot"></span>计算引擎就绪</span>
+            </div>
+
+            <div class="source-tabs" role="tablist" aria-label="序列输入方式">
+              <button class="source-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="sequence-pane" id="sequence-tab" data-source-tab="sequence" tabindex="0">
+                <i data-lucide="clipboard-paste" aria-hidden="true"></i> 粘贴序列
+              </button>
+              <button class="source-tab" type="button" role="tab" aria-selected="false" aria-controls="accession-pane" id="accession-tab" data-source-tab="accession" tabindex="-1">
+                <i data-lucide="database" aria-hidden="true"></i> NCBI 登录号
+              </button>
+            </div>
+
+            <form id="analysis-form" novalidate>
+              <div class="input-pane is-active" id="sequence-pane" role="tabpanel" aria-labelledby="sequence-tab" data-source-pane="sequence">
+                <div class="type-row">
+                  <span class="field-label">序列类型</span>
+                  <div class="type-selector" role="group" aria-label="序列类型">
+                    <button type="button" class="type-option is-active" data-seq-type="auto" aria-pressed="true">自动</button>
+                    <button type="button" class="type-option" data-seq-type="dna" aria-pressed="false">DNA</button>
+                    <button type="button" class="type-option" data-seq-type="rna" aria-pressed="false">RNA</button>
+                    <button type="button" class="type-option" data-seq-type="protein" aria-pressed="false">蛋白</button>
+                  </div>
+                  <span class="detection-pill" id="sequence-detection"><i data-lucide="scan-line" aria-hidden="true"></i><span>等待序列</span></span>
+                </div>
+
+                <div class="sequence-field" id="sequence-drop">
+                  <textarea id="sequence-input" aria-label="粘贴核酸或蛋白质序列" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="粘贴 FASTA 或纯序列…&#10;&#10;>my_sequence&#10;ATGGAGGAGCCGCAGTCAGATCCTAGCGTCGAGCCCCCTG…"></textarea>
+                  <input id="file-input" type="file" accept=".fasta,.fa,.fna,.faa,.seq,.txt" hidden>
+                  <div class="sequence-toolbar">
+                    <div class="toolbar-left">
+                      <button class="quiet-button" type="button" id="import-file"><i data-lucide="upload" aria-hidden="true"></i> 导入 FASTA</button>
+                      <span class="toolbar-divider" aria-hidden="true"></span>
+                      <span class="inline-note">支持 FASTA / 纯文本</span>
+                    </div>
+                    <div class="toolbar-right">
+                      <span class="char-counter" id="sequence-counter">0 字符</span>
+                      <button class="quiet-button danger-hover" type="button" id="clear-sequence"><i data-lucide="rotate-ccw" aria-hidden="true"></i> 清空</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="example-row">
+                  <span>试一试</span>
+                  <button type="button" class="example-chip" data-example-id="tp53-dna"><span>DNA</span> TP53</button>
+                  <button type="button" class="example-chip" data-example-id="p53-protein"><span>PROTEIN</span> p53</button>
+                  <button type="button" class="example-chip" data-example-id="hbb-dna"><span>DNA</span> HBB</button>
+                </div>
+              </div>
+
+              <div class="input-pane" id="accession-pane" role="tabpanel" aria-labelledby="accession-tab" data-source-pane="accession" hidden>
+                <label class="field-label" for="accession-input">NCBI 登录号</label>
+                <div class="accession-field">
+                  <i data-lucide="search" aria-hidden="true"></i>
+                  <input id="accession-input" type="text" spellcheck="false" autocomplete="off" placeholder="例如 NM_000546.6 或 NP_000537.3">
+                  <span class="database-hint">Nucleotide / Protein</span>
+                </div>
+                <div class="accession-copy">
+                  <p>系统会优先匹配对应的 NCBI 数据库，并保留版本号、物种与获取时间，方便在报告中溯源。</p>
+                  <div class="accession-examples">
+                    <button type="button" data-accession-example="NM_000546.6">NM_000546.6</button>
+                    <button type="button" data-accession-example="NP_000537.3">NP_000537.3</button>
+                    <button type="button" data-accession-example="NC_001422.1">NC_001422.1</button>
+                  </div>
+                </div>
+                <div class="load-note">
+                  <i data-lucide="globe-2" aria-hidden="true"></i>
+                  <span>需要联网访问 NCBI；成功获取后会缓存 7 天，以便重复分析。</span>
+                </div>
+              </div>
+
+              <details class="advanced-options" id="advanced-options">
+                <summary><span><i data-lucide="sliders-horizontal" aria-hidden="true"></i> 高级参数</span><span class="summary-note">ORF 检测</span></summary>
+                <div class="advanced-grid">
+                  <label class="select-label">最小 ORF 长度
+                    <select id="min-orf-length">
+                      <option value="30" selected>30 aa</option>
+                      <option value="50">50 aa</option>
+                      <option value="100">100 aa</option>
+                      <option value="150">150 aa</option>
+                    </select>
+                  </label>
+                  <label class="select-label">起始密码子
+                    <select id="start-mode">
+                      <option value="atg" selected>ATG（常规）</option>
+                      <option value="extended">ATG / GTG / TTG（扩展）</option>
+                    </select>
+                  </label>
+                </div>
+                <p class="advanced-note">常规模式更适用于真核转录本；扩展模式适用于部分细菌基因。蛋白质序列会忽略这些参数。</p>
+              </details>
+
+              <div class="form-error" id="form-error" role="alert" hidden><i data-lucide="alert-circle" aria-hidden="true"></i><span></span></div>
+
+              <button class="submit-button" type="submit" id="analyze-button">
+                <span class="submit-label">运行完整分析</span>
+                <span class="submit-hint">COMPOSITION · ORFs · PROTEIN</span>
+                <span class="button-spinner" aria-hidden="true"></span>
+                <i data-lucide="arrow-right" aria-hidden="true"></i>
+              </button>
+              <p class="privacy-note"><i data-lucide="lock" aria-hidden="true"></i> 序列仅用于本次分析；检索记录与结果保存在本机。</p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="capabilities section-pad" id="capabilities">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow"><span class="eyebrow-rule"></span> ANALYSIS SUITE</span>
+            <h2>不只是一份序列统计。</h2>
+          </div>
+          <p>从碱基组成到可提交的报告，四层视图把一条序列拆成可以解释、比较和复核的证据。</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card feature-wide feature-tint">
+            <div class="feature-copy">
+              <span class="feature-index">01 / COMPOSITION</span>
+              <div class="feature-icon"><i data-lucide="bar-chart-3" aria-hidden="true"></i></div>
+              <h3>看见组成，<br>也看见沿序列的变化。</h3>
+              <p>碱基或氨基酸组成、RNA/DNA 偏好、GC 滑动窗口与偏斜曲线，让组成结构呈现出层次。</p>
+              <span class="feature-tag">Interactive landscape</span>
+            </div>
+            <div class="feature-visual composition-visual" aria-hidden="true">
+              <div class="viz-window">
+                <div class="viz-window-head"><span>GC content</span><span class="viz-live">LIVE</span></div>
+                <svg viewBox="0 0 380 180" class="mini-line">
+                  <defs>
+                    <linearGradient id="gcFill" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0" stop-color="#1baf7a" stop-opacity=".24"/>
+                      <stop offset="1" stop-color="#1baf7a" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <path d="M0 122 C18 100,28 112,47 94 S75 107,96 82 S126 105,146 90 S176 61,196 74 S219 94,238 77 S268 49,286 64 S316 82,334 58 S362 69,380 46 L380 180 L0 180 Z" fill="url(#gcFill)"/>
+                  <path d="M0 122 C18 100,28 112,47 94 S75 107,96 82 S126 105,146 90 S176 61,196 74 S219 94,238 77 S268 49,286 64 S316 82,334 58 S362 69,380 46" fill="none" stroke="#1baf7a" stroke-width="2.2" stroke-linecap="round"/>
+                  <line x1="0" y1="154" x2="380" y2="154" stroke="#dce2da"/>
+                  <text x="0" y="175" fill="#7a877f" font-size="10">1</text>
+                  <text x="356" y="175" fill="#7a877f" font-size="10">2,512 bp</text>
+                </svg>
+                <div class="viz-stats"><span><b>53.4</b>% GC</span><span><b>0.214</b> skew</span><span><b>12</b> ORFs</span></div>
+              </div>
+              <div class="base-strip"><span style="--c:#2a78d6;--w:31%">A</span><span style="--c:#eb6834;--w:25%">T</span><span style="--c:#1baf7a;--w:26%">G</span><span style="--c:#eda100;--w:18%">C</span></div>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <span class="feature-index">02 / CODING</span>
+            <div class="feature-icon"><i data-lucide="scan-line" aria-hidden="true"></i></div>
+            <h3>编码结构，<br>一屏内读懂。</h3>
+            <p>双链 ORF 扫描、六框翻译、密码子使用与限制性酶切位点，连接序列与编码潜力。</p>
+            <div class="orf-mini" aria-hidden="true">
+              <div class="orf-axis"><span>0</span><span>1 kb</span><span>2 kb</span><span>2.5 kb</span></div>
+              <div class="orf-lane">
+                <span class="orf-arrow plus" style="left:8%;width:22%"></span>
+                <span class="orf-arrow plus muted-arrow" style="left:36%;width:10%"></span>
+                <span class="orf-arrow plus" style="left:52%;width:35%"></span>
+              </div>
+              <div class="orf-lane">
+                <span class="orf-arrow minus" style="left:21%;width:17%"></span>
+                <span class="orf-arrow minus muted-arrow" style="left:64%;width:13%"></span>
+              </div>
+            </div>
+          </article>
+
+          <article class="feature-card">
+            <span class="feature-index">03 / BIOPHYSICS</span>
+            <div class="feature-icon"><i data-lucide="activity" aria-hidden="true"></i></div>
+            <h3>从序列推断<br>蛋白的性格。</h3>
+            <p>pI、GRAVY、电荷曲线、Chou–Fasman 结构倾向与疏水候选区，所有方法透明可查。</p>
+            <div class="charge-mini" aria-hidden="true">
+              <svg viewBox="0 0 340 106">
+                <line x1="24" y1="53" x2="326" y2="53" stroke="#dce2da" stroke-dasharray="3 4"/>
+                <path d="M24 18 C70 20,96 27,134 42 S191 66,228 77 S292 89,326 91" fill="none" stroke="#2a78d6" stroke-width="2.2" stroke-linecap="round"/>
+                <line x1="169" y1="9" x2="169" y2="94" stroke="#0e7a5f" stroke-width="1.2"/>
+                <circle cx="169" cy="57" r="4.5" fill="#2a78d6" stroke="#fffdf8" stroke-width="2"/>
+                <text x="178" y="18" fill="#0e7a5f" font-size="9" font-weight="700">pI 6.33</text>
+                <text x="24" y="100" fill="#7a877f" font-size="9">pH 0</text>
+                <text x="297" y="100" fill="#7a877f" font-size="9">pH 14</text>
+              </svg>
+            </div>
+          </article>
+
+          <article class="feature-card feature-wide feature-dark">
+            <div class="feature-copy light-copy">
+              <span class="feature-index">04 / REPORT</span>
+              <div class="feature-icon"><i data-lucide="file-text" aria-hidden="true"></i></div>
+              <h3>一份可以交出去的报告。</h3>
+              <p>自动嵌入样本元数据、图表、方法、质量提示和序列校验值。一键生成印刷级 PDF，页面干净、可追溯。</p>
+              <div class="report-perks"><span><i data-lucide="check" aria-hidden="true"></i> A4 版式</span><span><i data-lucide="check" aria-hidden="true"></i> 完整方法</span><span><i data-lucide="check" aria-hidden="true"></i> 可复现</span></div>
+            </div>
+            <div class="report-mock" aria-hidden="true">
+              <div class="report-mock-top"><span class="mock-mark"></span><span></span></div>
+              <div class="mock-title"></div><div class="mock-title short"></div>
+              <div class="mock-metrics"><i></i><i></i><i></i><i></i></div>
+              <div class="mock-lines"><span></span><span></span><span class="short"></span></div>
+              <div class="mock-chart"><span></span></div>
+              <div class="mock-caption">HELIXLAB / SEQ REPORT</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="workflow-section" id="workflow">
+      <div class="container">
+        <div class="section-heading workflow-heading">
+          <div>
+            <span class="eyebrow eyelight"><span class="eyebrow-rule"></span> THE WORKFLOW</span>
+            <h2>从输入到判断，<br>只经过三个安静的步骤。</h2>
+          </div>
+          <p>计算在你的本机完成。没有黑箱打分，没有等待队列，也没有需要理解的积分规则。</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <span class="step-num">01</span>
+            <div class="step-icon"><i data-lucide="clipboard-paste" aria-hidden="true"></i></div>
+            <h3>提交一条序列</h3>
+            <p>粘贴 FASTA、纯序列，或直接输入 NCBI 登录号。系统先做字母表校验和类型识别。</p>
+          </div>
+          <div class="step-connector" aria-hidden="true"><span></span></div>
+          <div class="step">
+            <span class="step-num">02</span>
+            <div class="step-icon"><i data-lucide="cpu" aria-hidden="true"></i></div>
+            <h3>分析并展开证据</h3>
+            <p>组成、ORF、翻译、酶切、理化性质和结构倾向同步计算，结果立即进入可交互视图。</p>
+          </div>
+          <div class="step-connector" aria-hidden="true"><span></span></div>
+          <div class="step">
+            <span class="step-num">03</span>
+            <div class="step-icon"><i data-lucide="file-down" aria-hidden="true"></i></div>
+            <h3>带走完整结果</h3>
+            <p>预览报告、下载 PDF、FASTA 或机器可读 JSON。每条记录都有唯一编号与 SHA-256 序列校验值。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="recent-section section-pad" id="recent">
+      <div class="container">
+        <div class="section-heading compact-heading">
+          <div>
+            <span class="eyebrow"><span class="eyebrow-rule"></span> RECENT WORK</span>
+            <h2>最近的分析</h2>
+          </div>
+          <button class="button button-ghost" id="refresh-recent" type="button"><i data-lucide="refresh-cw" aria-hidden="true"></i> 刷新</button>
+        </div>
+        <div class="recent-grid" id="recent-grid" aria-live="polite">
+          <div class="recent-empty">
+            <i data-lucide="flask-conical" aria-hidden="true"></i>
+            <div><strong>还没有分析记录</strong><span>提交第一条序列后，它会出现在这里。</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing-cta">
+      <div class="container">
+        <div class="closing-inner">
+          <div>
+            <span class="eyebrow"><span class="eyebrow-rule"></span> START WITH A SEQUENCE</span>
+            <h2>把序列粘进来，<br>剩下的交给计算。</h2>
+          </div>
+          <a class="button button-dark" href="#workbench">打开分析工作台 <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <section class="result-view" id="result-view" hidden>
+    <div class="container">
+      <div class="result-toolbar">
+        <button class="back-link" type="button" id="back-home"><i data-lucide="arrow-left" aria-hidden="true"></i><span>新建分析</span></button>
+        <div class="result-toolbar-actions">
+          <button class="button button-ghost button-small" type="button" id="copy-link" aria-label="复制分析链接"><i data-lucide="link-2" aria-hidden="true"></i><span>复制链接</span></button>
+          <a class="button button-ghost button-small" id="open-report" href="#" target="_blank" rel="noopener" aria-label="打开分析报告预览"><i data-lucide="file-text" aria-hidden="true"></i><span>报告预览</span></a>
+          <button class="button button-dark button-small" type="button" data-download-pdf aria-label="下载 PDF 分析报告"><i data-lucide="download" aria-hidden="true"></i><span>下载 PDF</span></button>
+        </div>
+      </div>
+
+      <header class="result-header">
+        <div class="result-type-lockup">
+          <span class="result-type-badge" id="result-type-badge"><i data-lucide="dna" aria-hidden="true"></i><span>DNA</span></span>
+          <span class="result-complete"><i data-lucide="check" aria-hidden="true"></i> 分析完成</span>
+        </div>
+        <div class="result-title-row">
+          <div>
+            <span class="micro-label" id="result-kicker">ANALYSIS RESULT</span>
+            <h1 id="result-title" tabindex="-1">正在载入分析…</h1>
+            <div class="result-meta" id="result-meta"></div>
+          </div>
+          <div class="result-time" id="result-time"></div>
+        </div>
+      </header>
+
+      <div class="result-stats" id="result-stats"></div>
+
+      <div class="result-tabs-shell">
+        <nav class="result-tabs" id="result-tabs" aria-label="结果导航" role="tablist"></nav>
+      </div>
+      <div class="result-panels" id="result-panels">
+        <div class="result-loading">
+          <div class="loader-ring" aria-hidden="true"></div>
+          <p>正在载入分析结果…</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <a class="brand brand-footer" href="/" data-home-link aria-label="HelixLab 首页">
+        <span class="logo-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M8.2 3.2c4.2 3.1 4.2 6.1 0 9.2s-4.2 6.1 0 9.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M15.8 3.2c-4.2 3.1-4.2 6.1 0 9.2s4.2 6.1 0 9.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M9.4 6.6h5.2M8.3 10.2h7.4M8.3 14.5h7.4M9.4 18.1h5.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>
+          </svg>
+        </span>
+        <span class="brand-type"><span class="brand-name">HelixLab<span class="brand-dot">.</span></span><span class="brand-sub">SEQUENCE STUDIO</span></span>
+      </a>
+      <p>为清晰的序列解读而设计。<br>本地运行 · 可解释计算 · 可追溯报告。</p>
+    </div>
+    <div class="footer-columns">
+      <div><span>分析</span><a href="#capabilities">组成图谱</a><a href="#capabilities">ORF 与翻译</a><a href="#capabilities">蛋白性质</a></div>
+      <div><span>资源</span><a href="https://www.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">NCBI</a><a href="https://echarts.apache.org/" target="_blank" rel="noopener">Apache ECharts</a><a href="https://lucide.dev/" target="_blank" rel="noopener">Lucide Icons</a></div>
+      <div><span>说明</span><span class="footer-muted">计算性结果不构成临床诊断<br>或实验验证。</span><span class="footer-muted">© <span id="footer-year">2026</span> HelixLab</span></div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+<div class="pdf-modal" id="pdf-modal" hidden>
+  <div class="pdf-modal-card" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-title">
+    <div class="loader-ring large" aria-hidden="true"></div>
+    <h3 id="pdf-modal-title">正在排版报告</h3>
+    <p>第一次生成需要启动浏览器打印引擎，通常约 2–5 秒。</p>
+    <span class="pdf-modal-note">请保持此页面打开</span>
+  </div>
+</div>
+
+<script src="/vendor/lucide.min.js"></script>
+<script src="/vendor/echarts.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

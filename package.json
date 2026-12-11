@@ -1,0 +1,31 @@
+{
+  "name": "helixlab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HelixLab — a local-first bioinformatics workbench for DNA, RNA and protein sequence analysis with interactive charts and print-ready PDF reports.",
+  "main": "app.js",
+  "license": "MIT",
+  "author": "刘鑫语",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js",
+    "check": "node --check app.js && node --check lib/analyzer.js && node --check lib/ncbi.js && node --check lib/report.js && node --check lib/pdf.js && node --check public/app.js",
+    "test": "node --test",
+    "test:watch": "node --test --watch"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "bioinformatics",
+    "sequence-analysis",
+    "orf",
+    "protein",
+    "genbank",
+    "visualization",
+    "local-first"
+  ],
+  "dependencies": {
+    "express": "^4.22.3"
+  }
+}

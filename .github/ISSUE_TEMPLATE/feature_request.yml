@@ -1,0 +1,30 @@
+name: Feature request
+description: 提出一个功能或分析口径方面的建议
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        生物学分析的每一个指标都有明确的计算口径与适用边界。请在建议中说明它解决的生物学问题，而不只是界面效果。
+  - type: textarea
+    id: problem
+    attributes:
+      label: 你想解决的问题
+      description: 当前工具体验中让你觉得不足的地方是什么？
+      placeholder: 分析线粒体序列时，环状拓扑不会跨原点扫描 ORF……
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 建议的做法
+      description: 你希望工具如何改变？如有参考实现或标准（如 EMBOSS、Biopython），请注明。
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 备选方案与取舍
+      description: 这个改动会影响哪些现有结果？是否会改变已有报告的口径？
+    validations:
+      required: false
