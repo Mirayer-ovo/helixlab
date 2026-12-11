@@ -132,10 +132,34 @@
   position: sticky;
   top: 74px;
   z-index: 40;
-  padding: 10px 0 13px;
-  margin-bottom: 15px;
-  background: linear-gradient(to bottom, var(--page) 62%, color-mix(in srgb, var(--page) 82%, transparent) 86%, transparent);
-  backdrop-filter: blur(10px);
+  padding: 10px 0 12px;
+  margin-bottom: 14px;
+  background: var(--page);
+}
+/* 让吸顶条的实心背景铺满视口，滚动时内容不会从左右两侧漏出 */
+.result-tabs-shell::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  margin-left: -50vw;
+  background: var(--page);
+  z-index: -1;
+}
+/* 底部柔和过渡，避免内容在吸顶条下沿被硬切 */
+.result-tabs-shell::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  width: 100vw;
+  height: 14px;
+  margin-left: -50vw;
+  background: linear-gradient(to bottom, var(--page), transparent);
+  pointer-events: none;
+  z-index: -1;
 }
 .result-tabs { display: inline-flex; align-items: center; gap: 2px; padding: 4px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .result-tabs::-webkit-scrollbar { display: none; }
@@ -599,6 +623,8 @@
 .report-layout { display: grid; grid-template-columns: minmax(0, 1.03fr) minmax(320px, .97fr); gap: 14px; align-items: start; }
 .report-preview-panel { padding: 21px; }
 .report-preview-wrap { background: var(--surface-soft); border: 1px solid var(--line); border-radius: 12px; padding: 19px; overflow: hidden; }
+[data-theme="dark"] .report-preview-wrap { background: var(--page); }
+[data-theme="dark"] .report-preview-page { box-shadow: 0 24px 50px -30px rgba(0, 0, 0, .95); }
 .report-preview-page {
   background: #fffdf8;
   min-height: 470px;
