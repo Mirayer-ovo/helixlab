@@ -14,3 +14,8 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# 课程论文与发布清单（不纳入开源仓库）
+课程论文_*.docx
+课程论文_*.pdf
+_final.pdf
